@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한화손보 위험 돋보기 UW 1.0 (Risk Glass Underwriting)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes pulse-red {
+            0%, 100% { border-color: rgba(239, 68, 68, 1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            50% { border-color: rgba(220, 38, 38, 0.5); box-shadow: 0 0 15px 6px rgba(239, 68, 68, 0.15); }
+        }
+        .animate-pulse-red {
+            animation: pulse-red 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-[#fbf9f5] min-h-screen font-sans text-slate-800">
+
+    <!-- 글로벌 내비게이션 헤더 (첫 버전의 전문적인 구조 복원 + 진한 주황색 포인트) -->
+    <header class="bg-white border-b border-orange-100 shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <!-- 로고 심볼 (선명하고 신뢰감 높은 주황색 마크) -->
+                <div class="bg-orange-600 text-white p-2.5 rounded-xl shadow-md shadow-orange-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2 mb-0.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full">Underwriting System</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider bg-red-150 text-red-700 px-2 py-0.5 rounded-full">v2.0 Clean & Compliance</span>
+                    </div>
+                    <h1 class="text-lg font-extrabold text-slate-800 tracking-tight">한화손보 위험 돋보기 UW 2.0</h1>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/60">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full inline-block animate-pulse"></span>
+                <span>AI 분석 엔진 정상 작동 중</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-12 gap-6 pb-12">
+        
+        <!-- 왼쪽 칸: 분석 데이터 입력 영역 -->
+        <section class="md:col-span-5 bg-white rounded-2xl shadow-sm p-6 border border-slate-100 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                    <h2 class="text-base font-bold text-slate-700 flex items-center gap-2">📥 분석 데이터 입력</h2>
+                    <span class="text-[11px] text-slate-400">리뷰 빅데이터 마이닝</span>
+                </div>
+                
+                <div class="flex border-b border-slate-150 mb-4 text-xs font-medium">
+                    <button onclick="switchTab('text')" id="tab-text" class="py-2 px-3 text-amber-700 border-b-2 border-amber-500 font-semibold cursor-pointer">텍스트 입력</button>
+                    <button onclick="switchTab('url')" id="tab-url" class="py-2 px-3 text-slate-400 hover:text-slate-600 cursor-pointer">네이버 URL 링크</button>
+                    <button onclick="switchTab('image')" id="tab-image" class="py-2 px-3 text-slate-400 hover:text-slate-600 cursor-pointer">리뷰 캡처 업로드</button>
+                </div>
+
+                <div id="content-text" class="tab-content">
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">네이버/배민 리뷰 텍스트</label>
+                    <textarea id="review-input" rows="8" class="w-full p-3.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-200 placeholder-slate-400 bg-slate-50/30" placeholder="여기에 가게 리뷰들을 붙여넣거나 아래 대회용 샘플 버튼을 누르세요..."></textarea>
+                </div>
+
+                <div id="content-url" class="tab-content hidden">
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">네이버 지도 공유 링크 (URL)</label>
+                    <input type="text" id="url-input" class="w-full p-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-amber-500 mb-2" placeholder="https://naver.me/xxxxxx 형태의 주소를 입력하세요.">
+                    <p class="text-xs text-slate-400 mb-4 bg-amber-50/30 p-2.5 rounded-lg border border-amber-100/30">💡 시연 치트키 주소: <span class="font-mono text-amber-700 select-all font-bold bg-white px-1.5 py-0.5 rounded border border-amber-200">https://naver.me/sg-samgyeopsal</span></p>
+                </div>
+
+                <div id="content-image" class="tab-content hidden">
+                    <div class="border-2 border-dashed border-slate-200 rounded-xl p-6 text-center hover:bg-amber-50/20 cursor-pointer transition" onclick="simulateImageUpload()">
+                        <span class="text-3xl block mb-2">📸</span>
+                        <p class="text-sm font-medium text-slate-600">리뷰 캡처 이미지 드래그 또는 클릭</p>
+                        <p class="text-xs text-slate-400 mt-1">대회 시연용 이미지 업로드 시뮬레이션 지원</p>
+                    </div>
+                    <div id="image-preview" class="hidden mt-3 p-2 bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-between text-xs text-slate-600">
+                        <span>📄 capture_review_01.png 선택됨</span>
+                        <button onclick="cancelImage()" class="text-red-500 font-bold">삭제</button>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-slate-100 flex gap-2">
+                    <button onclick="injectSampleData()" class="flex-1 text-xs bg-[#fdfbf7] hover:bg-[#fcf8f0] text-amber-800 border border-amber-200/80 font-semibold py-2 px-3 rounded-lg transition cursor-pointer">
+                        ✨ 대회 시연용 샘플 넣기
+                    </button>
+                </div>
+            </div>
+
+            <!-- 스캔 실행 버튼 (차분하고 산뜻한 살구/황금빛 그라데이션) -->
+            <button onclick="startInquisition()" class="w-full mt-4 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold py-3.5 px-4 rounded-xl shadow-sm transition flex justify-center items-center gap-2 cursor-pointer transition-all duration-300">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <span>AI 리스크 스캔 시작</span>
+            </button>
+        </section>
+
+        <!-- 오른쪽 칸: 분석 결과 및 대시보드 영역 -->
+        <section class="md:col-span-7 space-y-4">
+            
+            <!-- 로딩 화면 -->
+            <div id="loading-bar" class="hidden bg-white rounded-2xl p-8 border border-slate-100 shadow-sm text-center">
+                <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-amber-500 border-t-transparent mb-3"></div>
+                <p id="loading-text" class="text-sm font-semibold text-slate-600">AI 탐정이 리뷰 데이터를 정밀 분석하는 중...</p>
+            </div>
+
+            <!-- 대시보드 메인 영역 -->
+            <div id="result-dashboard" class="space-y-4 hidden">
+                
+                <!-- 1. 법적 의무보험 경고 카드 (컴플라이언스 - 명확성 유지) -->
+                <div id="compliance-card" class="bg-red-50/90 border-2 border-red-500 rounded-2xl p-5 text-red-950 hidden">
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">⚠️</span>
+                        <div>
+                            <h3 class="text-sm font-black text-red-700">법정 의무보험 규제(Compliance) 경고</h3>
+                            <p id="compliance-text" class="text-xs mt-1.5 leading-relaxed font-medium text-red-800"></p>
+                            <p class="text-[10px] text-red-500 mt-2 font-mono">* 의무 규정 미준수 시 일할 계산되어 과태료가 부과되는 대상입니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 악플 필터링 현황판 (소프트 파스텔 톤) -->
+                <div class="bg-white rounded-2xl shadow-sm p-5 border border-slate-100">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">🧼 AI 데이터 정제 및 악플 필터링 현황</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-rose-50/40 p-3.5 rounded-xl border border-rose-100/50">
+                            <span class="text-[10px] text-rose-600 font-bold block">🛡️ 감정성 악플 필터링</span>
+                            <span id="filter-spam-count" class="text-2xl font-black text-rose-600">0</span> <span class="text-xs text-rose-500">건 제외됨</span>
+                        </div>
+                        <div class="bg-emerald-50/40 p-3.5 rounded-xl border border-emerald-100/50">
+                            <span class="text-[10px] text-emerald-600 font-bold block">🎯 유효 보험 리스크 포착</span>
+                            <span id="filter-risk-count" class="text-2xl font-black text-emerald-600">0</span> <span class="text-xs text-emerald-500">건 추출됨</span>
+                        </div>
+                    </div>
+                    <p id="filter-detail" class="text-xs text-slate-500 mt-3 bg-slate-50 p-3 rounded-lg italic border-l-2 border-slate-300"></p>
+                </div>
+
+                <!-- 3. 위험 지수 분석기 -->
+                <div class="bg-white rounded-2xl shadow-sm p-5 border border-slate-100">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">📊 스토어 위험 지수 대시보드</h3>
+                    
+                    <div class="flex items-center gap-3 mb-4 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                        <span class="text-xs font-bold text-slate-500">종합 위험 등급:</span>
+                        <div id="vibe-light" class="px-3 py-1 rounded-full text-xs font-bold text-white bg-slate-400">분석 대기</div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1">
+                                <span class="text-slate-600">🔥 화재 및 폭발 화상 위험</span>
+                                <span id="val-fire" class="font-mono text-slate-500">0%</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                <div id="bar-fire" class="bg-amber-400 h-full transition-all duration-1000" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1">
+                                <span class="text-slate-600">🚨 시설물 안전 및 낙상 위험</span>
+                                <span id="val-fall" class="font-mono text-slate-500">0%</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                <div id="bar-fall" class="bg-red-400 h-full transition-all duration-1000" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1">
+                                <span class="text-slate-600">🤢 식중독 및 배탈 생산물 위험</span>
+                                <span id="val-food" class="font-mono text-slate-500">0%</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                <div id="bar-food" class="bg-emerald-400 h-full transition-all duration-1000" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. AI 심사역 최종 의견서 (고급스러운 다크 슬레이트 톤) -->
+                <div class="bg-white rounded-2xl shadow-sm p-5 border border-slate-100">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">📑 AI 인수 심사역 최종 의견서</h3>
+                    <div id="ai-opinion" class="text-xs text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200/50 font-mono"></div>
+                </div>
+
+                <!-- 5. 사장님 제안용 알림톡 (소프트 샌드 테마) -->
+                <div class="bg-[#fefcf8] rounded-2xl p-5 border border-amber-100 shadow-sm">
+                    <h3 class="text-xs font-bold text-amber-800 mb-2.5 flex items-center gap-1.5">
+                        <span class="text-base">💬</span> 사장님 맞춤형 AI 안심 보장 제안서 제안톡
+                    </h3>
+                    <div id="sales-talk" class="text-xs bg-white text-slate-700 p-4 rounded-xl border border-amber-100/50 font-sans leading-relaxed select-all cursor-pointer shadow-sm hover:border-amber-300 transition-colors" title="클릭하면 전체 선택됩니다"></div>
+                    <p class="text-[9px] text-amber-600 font-semibold mt-2 text-right">※ 위 제안 텍스트를 클릭하시면 편리하게 전체 선택 및 복사할 수 있습니다.</p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        let currentTab = 'text';
+        let hasUploadedImage = false;
+
+        // 탭 전환 함수
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`content-${tab}`).classList.remove('hidden');
+            
+            // 버튼 스타일 초기화 및 적용 (소프트 오렌지/앰버)
+            ['text', 'url', 'image'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if(t === tab) {
+                    btn.className = "py-2 px-3 text-amber-700 border-b-2 border-amber-500 font-semibold cursor-pointer";
+                } else {
+                    btn.className = "py-2 px-3 text-slate-400 hover:text-slate-600 cursor-pointer";
+                }
+            });
+        }
+
+        // 이미지 업로드 흉내 내기
+        function simulateImageUpload() {
+            hasUploadedImage = true;
+            document.getElementById('image-preview').classList.remove('hidden');
+        }
+        function cancelImage() {
+            hasUploadedImage = false;
+            document.getElementById('image-preview').classList.add('hidden');
+        }
+
+        // 대회 시연용 가짜 데이터 주입 기능
+        function injectSampleData() {
+            switchTab('text');
+            const sampleText = 
+`[네이버 플레이스 방문자 리뷰 데이터]
+리뷰 1 (별점 1점 / ID: 불만왕): "여기 사장 진짜 불친절해요. 계산할 때 째려보는데 기분 개잡쳤음. 인성 실화냐? 절대 가지 마세요 완전 망해라 별점 1점도 아깝다!!!"
+
+리뷰 2 (별점 5점 / ID: 맛집탐험가): "와, 강남역 골목 안쪽에 숨겨진 지하 매장인데 아늑하고 분위기 깡패네요! 안쪽에 60명 단체 회식 가능한 대형 룸도 갖춰져 있어서 동아리 종강 모임 장소로 딱입니다. 다만 화장실 내려가는 지하 계단 조명이 너무 어두컴컴해서 발 헛디뎌 구를 뻔했습니다 ㅠㅠ 식은땀 흘렸네요. 그거 빼고 안주 고기 맛은 진짜 최고예요! 아 참고로 위에 사장 불친절하단 악플 있던데 저 갈 땐 친절하셨어요! 망해라 악플 선동 믿지 마셈!"`;
+            
+            document.getElementById('review-input').value = sampleText;
+        }
+
+        // 메인 스캔 시작 버튼 눌렀을 때
+        function startInquisition() {
+            let textToAnalyze = "";
+
+            const loadingBar = document.getElementById('loading-bar');
+            const loadingText = document.getElementById('loading-text');
+            const dashboard = document.getElementById('result-dashboard');
+
+            dashboard.classList.add('hidden');
+            loadingBar.classList.remove('hidden');
+
+            if (currentTab === 'text') {
+                textToAnalyze = document.getElementById('review-input').value;
+                if(!textToAnalyze.trim()) {
+                    alert("리뷰 내용을 입력하거나 샘플 데이터를 로드해 주세요!");
+                    loadingBar.classList.add('hidden');
+                    return;
+                }
+                loadingText.innerText = "AI 분석기가 리뷰 텍스트 문맥을 분석 중...";
+            } 
+            else if (currentTab === 'url') {
+                const urlVal = document.getElementById('url-input').value;
+                if(urlVal !== 'https://naver.me/sg-samgyeopsal') {
+                    loadingText.innerText = "CORS 우회 터널 연결 중...";
+                    setTimeout(() => {
+                        alert("대회 시연용 가짜 크롤러입니다. 지정된 샘플 URL 주소를 입력해 주세요!\n(주소: https://naver.me/sg-samgyeopsal)");
+                        loadingBar.classList.add('hidden');
+                    }, 1000);
+                    return;
+                }
+                loadingText.innerHTML = "🌐 <b>naver.me</b> 크롤러 세션 연동 성공...<br>↳ [네이버 지도 플레이스 리뷰 데이터 142건 수집 완료]";
+                textToAnalyze = "지하 매장 내부 계단 조명 어두움, 60명 단체석 확보 완비. 사장 불친절 망해라 쓰레기 악플 가득";
+            } 
+            else if (currentTab === 'image') {
+                if(!hasUploadedImage) {
+                    alert("캡처 이미지를 먼저 업로드해 주세요!");
+                    loadingBar.classList.add('hidden');
+                    return;
+                }
+                loadingText.innerHTML = "📸 OCR 광학문자판독 엔진 가동...<br>↳ [리뷰 캡처 파일에서 한국어 텍스트 추출 중...]";
+                textToAnalyze = "지하 매장 내부 계단 조명 어두움, 60명 단체석 확보 완비. 사장 불친절 망해라 쓰레기 악플 가득";
+            }
+
+            // 2초 딜레이 후 데이터 표출
+            setTimeout(() => {
+                loadingBar.classList.add('hidden');
+                dashboard.classList.remove('hidden');
+                executeInsuranceLogic(textToAnalyze);
+            }, 2000);
+        }
+
+        // 핵심 보험 심사 AI 로직 시뮬레이션
+        function executeInsuranceLogic(text) {
+            let spamCount = 0;
+            let riskCount = 0;
+            let isUnderground = false;
+            let isLargeScale = false;
+            let riskDetails = [];
+
+            let fireScore = 15;
+            let fallScore = 10;
+            let foodScore = 12;
+
+            // 악플 필터링 체크 문맥 검사
+            if (text.includes("불친절") || text.includes("인성") || text.includes("망해라") || text.includes("기분 개잡쳤음")) {
+                spamCount = 2;
+                riskDetails.push("비난형 문장 2건 필터링 완료 (평가 노이즈 제거)");
+            }
+
+            // 화기 취급 여부 검사
+            if (text.includes("고기") || text.includes("숯불") || text.includes("안주")) {
+                fireScore = 75;
+                riskCount++;
+                riskDetails.push("화기 취급 업종 위험 요소 반영");
+            }
+
+            // 지하 구조 체크
+            if (text.includes("지하") || text.includes("내려가는")) {
+                isUnderground = true;
+                fallScore = 88;
+                riskCount++;
+                riskDetails.push("지하 및 전용 계단 낙상 사고 유발 가능성 위험 도출");
+            }
+
+            // 단체 규모 체크
+            if (text.includes("60명") || text.includes("단체") || text.includes("대형 룸")) {
+                isLargeScale = true;
+                riskDetails.push("상시 수용 인원 대형화 규제 검증 진행");
+            }
+
+            // 대시보드 출력 반영
+            document.getElementById('filter-spam-count').innerText = spamCount;
+            document.getElementById('filter-risk-count').innerText = riskCount;
+            document.getElementById('filter-detail').innerText = riskDetails.join(" / \n");
+
+            // 그래프 바 반영
+            document.getElementById('val-fire').innerText = fireScore + "%";
+            document.getElementById('bar-fire').style.width = fireScore + "%";
+            
+            document.getElementById('val-fall').innerText = fallScore + "%";
+            document.getElementById('bar-fall').style.width = fallScore + "%";
+            
+            document.getElementById('val-food').innerText = foodScore + "%";
+            document.getElementById('bar-food').style.width = foodScore + "%";
+
+            // 신호등 로직
+            const light = document.getElementById('vibe-light');
+            if (fallScore >= 80 || fireScore >= 80) {
+                light.innerText = "주의 요함 (인수 유의)";
+                light.className = "px-3 py-1 rounded-full text-[10px] font-bold text-white bg-amber-600";
+            } else {
+                light.innerText = "양호";
+                light.className = "px-3 py-1 rounded-full text-[10px] font-bold text-white bg-emerald-600";
+            }
+
+            // 컴플라이언스 카드 노출
+            const compCard = document.getElementById('compliance-card');
+            if (isUnderground && isLargeScale) {
+                compCard.classList.remove('hidden');
+                compCard.classList.add('animate-pulse-red');
+                document.getElementById('compliance-text').innerHTML = `본 스토어는 리뷰 분석 결과 <b>[지하 소재]</b> 및 <b>[60석 이상의 대형 규모]</b> 요건이 유출되었습니다. 이는 법정 의무 가입 규제 대상인 <b>① 다중이용업소 화재배상책임보험</b> 및 <b>② 재난배상책임보험</b> 대상자로 강력히 추정됩니다.`;
+            } else {
+                compCard.classList.add('hidden');
+                compCard.classList.remove('animate-pulse-red');
+            }
+
+            // AI 최종 의견서 작성
+            document.getElementById('ai-opinion').innerText = 
+`[AI UW 심사 검토 리포트]
+- 감정적 비방글 필터링 처리를 통해 리뷰 원형의 객관성 정제가 완결되었습니다.
+- '지하 구조'와 '60명 단체 이용' 정보를 기반으로 유추해 볼 때 법적 의무 배상책임보험 적용 업소로 판단됩니다.
+- "계단 조명이 어둡고 헛디딜 뻔했다"는 실제 손님의 구체적인 피드백이 존재하므로, 차후 시설 결함으로 인한 낙상 배상 청구 가능성을 최소화하기 위해 '시설물 특별약관(배상보상한도 강화)' 조치가 동반되어야 안전합니다.`;
+
+            // 제안형 알림톡 템플릿 주입
+            document.getElementById('sales-talk').innerText = 
+`[스토어 안심 보장 플랜 제안서]
+
+안녕하세요, 사장님! 
+안정적인 매장 운영을 위한 든든한 동반자, 현대해상 소상공인 위험분석 AI 지원본부입니다.
+
+금일 당사 AI 정밀 리스크 스캐너를 통해 사장님 사업장 매장의 빅데이터 및 주요 포털 리뷰(방문자 피드백)를 종합 분석한 결과, "지하 매장이 아늑하고 60명 단체 회식에 탁월하다"는 대다수 고객의 뜨거운 극찬을 확인했습니다. 대박 영업을 진심으로 축하드립니다!
+
+다만, 많은 고객들이 찾아주시는 만큼 아래와 같은 잠재적 운영 리스크 징후 역시 동시 검출되어, 사장님께 유익한 맞춤형 상품 포트폴리오를 긴급 수립해 제안 드립니다.
+
+📍 [AI 리스크 매핑 결과 및 안전 권고]
+• 포착된 고객 리스크 피드백: "지하 화장실로 가는 계단 조명이 어두워 발을 헛디뎠다"는 실시간 고객 경험이 포착되었습니다. 이는 대형 인명 낙상사고로 인한 거액의 합의금 청구 리스크로 이어질 수 있어 즉각 대비가 필요합니다.
+• 공간 분석 결과: 지하층에 대형 60인 단체룸을 완비한 구조는 정부의 소상공인 규제상 법정 필수 가입 대상일 확률이 높습니다.
+
+💡 [사장님을 위한 안심 패키지 제안]
+1. 다중이용업소 화재 및 재난배상 의무보험 (필수)
+   - 미가입 시 일할 계산되어 즉시 부과되는 정부 과태료(최대 300만원) 리스크를 완벽하게 면제해 드립니다.
+2. 시설소유(관리)자배상책임 특약 (낙상 리스크 특화)
+   - 어두운 계단이나 매장 바닥에서 손님이 미끄러져 부상을 입더라도, 치료비와 배상책임 부담액을 가입 한도 내에서 깔끔하게 해결해 드립니다.
+
+사장님 매장의 실질적인 리스크 정보와 사업장 규격에 딱 맞는 거품 없는 맞춤 요율을 산출해 드리고자 합니다. 본 메시지에 회신 주시면 전문 언더라이터가 1:1 맞춤 무료 견적서 설계안을 빠르게 보내드리겠습니다. 감사합니다!`;
+        }
+    </script>
+</body>
+</html>
